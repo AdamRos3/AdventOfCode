@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+
+declare -A num_count
+declare -A sorted_num_count
+
+while IFS= read -r val; do
+	if [[ -v num_count["$val"] ]]; then
+		((num_count["$val"]++))
+	else
+		num_count["$val"]=1
+	fi
+done < $1
+
+prod=1
+
+while IFS= read -r top; do
+	((prod *= top))
+done < <(
+	for num in "${!num_count[@]}"; do 
+		echo "$num: ${num_count[$num]}"
+	done | sort -n -k2 | head -n 3 | cut -d':' -f1
+)
+
+echo "$prod"

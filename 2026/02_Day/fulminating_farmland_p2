@@ -1,0 +1,18 @@
+#!/bin/env bash
+
+current=1
+distance=0
+
+while IFS= read -r char; do
+	if [[ "$char" == "$current" ]]; then
+		((distance+=6))
+	else
+		diff=$(( ( (char - current) + 6 ) % 6 ))
+		((distance += "$diff"))
+		current="$char"
+	fi
+done < <(
+cat "$1" | grep -o . | tr "oygbv" "23456" | sort -r | tr "r" "1"
+)
+
+echo "$distance"
